@@ -29,6 +29,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelate
 #note i{display:block;font-style:normal;font-size:16px;text-align:right;color:#C22F63;margin-top:4px;visibility:hidden}
 #note.ready i{visibility:visible;animation:bl 1s steps(2) infinite}
 @keyframes bl{50%{opacity:.35}}
+#count{font-family:ui-monospace,Menlo,Consolas,monospace;font-weight:700;font-size:20px}
 #hint{position:absolute;left:0;right:0;top:calc(env(safe-area-inset-top) + 84px);text-align:center;font-size:21px;color:#fff;text-shadow:2px 2px 0 #171a3d}
 #title{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:19vh 24px 0;text-align:center;color:#fff}
 #title h1{font-size:44px;line-height:1.05;font-weight:700;text-shadow:3px 3px 0 #C22F63}
@@ -56,7 +57,7 @@ button:focus-visible{outline:3px solid #FFD36E;outline-offset:5px}
 <body>
 <div id="app">
   <div id="stage">
-    <canvas id="c" aria-label="Karlı Bolu yolunda yürüyen piksel kız"></canvas>
+    <canvas id="c" aria-label="Karlı yolda yürüyen piksel kız"></canvas>
     <div id="sign"></div>
     <div id="growl" hidden></div>
     <div id="fade"></div>
@@ -64,7 +65,7 @@ button:focus-visible{outline:3px solid #FFD36E;outline-offset:5px}
       <div id="top" hidden><span id="count">♥ 0</span></div>
       <div id="note" class="panel" hidden aria-live="polite"><span></span><small></small><i>dokun ♥</i></div>
       <div id="hint" hidden></div>
-      <div id="title"><h1>Yeni yıla<br>yürüyoruz</h1><p>Bolu'da kar yağıyor, yolda kalpler var.</p><a id="song" class="songlink" target="_blank" rel="noopener">♪ şarkıyı başlat</a><button id="start" class="big" type="button">başla</button></div>
+      <div id="title"><h1>Yeni yıla<br>yürüyoruz</h1><p>Yolda kalpler var.</p><a id="song" class="songlink" target="_blank" rel="noopener">♪ şarkıyı başlat</a><button id="start" class="big" type="button">başla</button></div>
       <div id="final" hidden aria-live="polite"></div>
     </div>
   </div>
@@ -73,7 +74,7 @@ button:focus-visible{outline:3px solid #FFD36E;outline-offset:5px}
 "use strict";
 /* ===== Editable content ===== */
 const TEXT = {
-  sign: "Bolu ♥",
+  sign: "2027",
   notes: [
     {main:"Kışı çok seviyorum ama en çok seninleyken.", aside:""},
     {main:"Kar, göl, sen ve Tofu. Başka bir şey lazım değil.", aside:"(belki birkaç ördek... at da olur)"},
@@ -230,6 +231,9 @@ function build(){
     fence(498,X.lake1-14); fence(X.lake1+60,X.house-10); 
     // sign
     R(g,X.sign+18,G-14,2,16,"#5f3a2c"); R(g,X.sign,G-31,38,18,"#5f3a2c"); R(g,X.sign+1,G-30,36,16,"#A86C46"); R(g,X.sign,G-33,38,2,"#fff");
+    // hand-drawn digits: the pixel font's numerals are hard to read
+    const DG={"0":["#####","#...#","#...#","#...#","#...#","#...#","#####"],"2":["#####","....#","....#","#####","#....","#....","#####"],"7":["#####","....#","....#","...#.","..#..","..#..","..#.."]};
+    [...TEXT.sign].forEach((ch,i)=>DG[ch].forEach((row,y)=>[...row].forEach((p,x)=>{ if(p==="#") R(g,X.sign+6+i*7+x,G-26+y,1,1,"#FFF0D8"); })));
   });
   L={sky,far,mid,near};
 }
@@ -305,7 +309,7 @@ function updWalk(dt){
   if(mode==="arrive"){ modeT+=dt; if(modeT>1.8) $("fade").style.opacity=1; if(modeT>3) enterHome(); }
 }
 function drawTofu(img,x,y){ ctx.drawImage(img,Math.round(x-img.width/2),Math.round(y-img.height+1)); }
-const signEl=$("sign"),growlEl=$("growl"); signEl.textContent=TEXT.sign; growlEl.textContent=TEXT.howl;
+const signEl=$("sign"),growlEl=$("growl"); growlEl.textContent=TEXT.howl;
 function drawWalk(){
   { const k=cv.clientWidth/W,x=X.sign+1-cam(); signEl.hidden=x<-40; signEl.style.cssText=`width:${36*k}px;height:${16*k}px;font-size:${9*k}px;transform:translate(${x*k}px,${(G-30)*k}px)`;
     growlEl.hidden=!tofu.flat; if(tofu.flat) growlEl.style.transform=`translate(${(tofu.x-cam()-9+(Math.floor(t*14)%2)*.4)*k}px,${(G-7)*k-38}px)`; }
